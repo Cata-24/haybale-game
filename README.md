@@ -1,114 +1,158 @@
-# Interactive 3D WebGL Wagon Game
+# Haybale Rush
 
-An interactive 3D WebGL game built using vanilla JavaScript and the WebCGF framework. The player controls a detailed horse-drawn wagon navigating a procedurally generated terrain. The objective is to collect hay bales and deliver them to a barn's drop zone while managing health, avoiding obstacles (like rocks), and battling time limits, all tracked by an integrated HUD and custom WebGL shaders.
+An interactive 3D WebGL game developed with vanilla JavaScript and the WebCGF framework. Players control a horse-drawn wagon across a procedurally generated terrain, gathering scattered hay bales and delivering them to a barn drop zone against a depleting health timer.
 
-> **Academic Context:** This project was developed in an academic environment at the Faculty of Engineering of the University of Porto (FEUP) for the **Computer Graphics** (*Computação Gráfica* - CG) course. Co-developed in a team of 3 students. Developed by Vasco Gonçalves, Catarina Bastos, and Martim Neves.
-
----
-
-## Tech Stack
-
-* **Programming Language:** Vanilla JavaScript (ES6 Modules)
-* **Graphics Library:** WebCGF (Computer Graphics Framework for WebGL)
-* **Styling & UI:** HTML5 Canvas, Vanilla CSS, dat.GUI
-* **Shaders:** GLSL (OpenGL Shading Language) for custom vertex and fragment shaders
-* **3D Assets:** Wavefront OBJ model loading and custom procedural geometries
+This project was developed for the Computer Graphics (*Computação Gráfica*) course at the Faculty of Engineering of the University of Porto (FEUP).
 
 ---
 
-## My Contributions & Key Features Developed
+## Showcase
 
-I designed and engineered the core rendering systems, procedural environment generation, physics/collision models, and user interface controls:
-
-* **Sun Layer & Custom Shaders:**
-  * Implemented the **Sun Shader** using GLSL fragment shaders to draw a dynamic, glowing sun on the sky dome.
-  * Designed the **Grass Shader** to simulate wind-blown grass blades via vertex wave displacement based on time uniform variables.
-  * Authored the vertical translation and color pulsing shader animation for the target markers indicating nearby hay bales.
-* **Initial Terrain Generation:**
-  * Developed the procedural height-map generation algorithm using noise-based displacement to create a natural, rolling hill terrain layout.
-  * Mapped textures dynamically depending on height values to construct paths, dirt roads, and grassy fields.
-* **Camera & View Control Matrix:**
-  * Coded the dual-camera configuration: a standard **Follow Camera** mode that automatically computes the viewing matrix relative to the wagon's position and orientation, and a **Free Camera** mode for free scene navigation.
-  * Handled look-at vector computations to maintain camera tracking lock during movement.
-* **Hitboxes & Obstacle Collision:**
-  * Created the collision detection engine for environment items (rocks and barns) using custom boundary spheres and bounding box hitboxes.
-  * Utilized the vector dot product to evaluate immediate overlap and direction, preventing the wagon from passing through solid obstacles and applying damage on impact.
-* **Fences & Horse Textures:**
-  * Engineered procedural fence placement along paths.
-  * Tailored horse models with custom coordinate texture mapping to align the wagon harness realistically.
-* **UI & dat.GUI Integration:**
-  * Designed the health/score dashboard using custom shaders to render health bars, and configured dat.GUI inputs to control lighting parameters, helper coordinates, and physics variables.
-* **Bug Fixes & Code Optimization:**
-  * Patched camera jitter bugs, optimized GPU memory allocations during grass field instantiation (rendering 100,000+ grass blades), and resolved git conflict regressions.
-
----
-
-## System Architecture & Rendering Loop
-
-The application follows a component-based rendering architecture managed by the WebCGF application run loop. The main `MyScene` controller manages the graphics pipeline, lighting variables, and camera configurations, dispatching model coordinates and shader bindings sequentially:
-
-```text
-               +-----------------------------+
-               |      WebCGF Application     |
-               +-----------------------------+
-                              |
-                              v
-               +-----------------------------+
-               |        MyScene Loop         |
-               +-----------------------------+
-                              |
-         +--------------------+--------------------+
-         |                    |                    |
-         v                    v                    v
-  +--------------+     +--------------+     +--------------+
-  |    Update    |     |   Camera     |     |   Display    |
-  | (every tick) |     |  Controller  |     | (every frame)|
-  +--------------+     +--------------+     +--------------+
-         |                    |                    |
-         v                    v                    v
-  * Wagon physics      * Follow camera      * Bind default shaders
-  * Cloud offset       * Free camera        * Render terrain & grass
-  * Health / Score     * Active camera      * Render Wagon & Horses
-  * Animation clocks     matrix update      * Render Barn & Fences
-                                            * Render Sky, Clouds & Sun
-                                            * Render HUD & UI overlays
-```
-
----
-
-## Media Showcase
-
-### 1. Scene Overview
-A wide view of the procedurally generated terrain, dynamic sky, and scatter flora/rocks.
+### Scene Overview
+Wide view of the heightmapped landscape, dynamic sky dome, and procedurally placed flora.
 ![Scene Overview](screenshots/project-t06g01-1.png)
 
-### 2. Terrain & Flora Details
-Close-up of flowers, rocks, and the pathway textured onto the height-mapped landscape.
+### Terrain and Flora
+Close-up of terrain elevation variation, textured pathways, and procedural flowers.
 ![Flora Details](screenshots/project-t06g01-2.png)
 
-### 3. Player Vehicle (Wagon Close-Up)
-Highly detailed 3D wagon with texture mappings and structural details.
+### Player Vehicle
+Detailed 3D horse-drawn wagon model with independent wheel rotation and custom materials.
 ![Wagon Close-Up](screenshots/project-t06g01-3.png)
 
-### 4. Custom Shader Animations
-Demonstration of wind-blown grass and arrow pulsing animations using GLSL shaders.
+### Shader Animations
+Wind simulation applied to instanced grass blades alongside pulsing waypoint markers.
 ![Shader Animations](screenshots/project-t06g01-4.gif)
 
-### 5. Video Demonstration
-Watch a full walkthrough of the gameplay, including wagon driving physics, picking up hay bales, and scoring systems:
-* **[Watch Gameplay Demonstration (demo.mp4)](screenshots/demo.mp4)**
+### Gameplay Demonstration
+A recorded playthrough covering wagon driving physics, bale pickups, and drop zone scoring is available:
+* [Watch Gameplay Demonstration (demo.mp4)](screenshots/demo.mp4)
+
+---
+
+## Features
+
+### Vehicle Physics and Terrain Alignment
+* **Kinematics:** Realistic wagon movement including acceleration, friction deceleration, braking, reverse motion, and steering dampening.
+* **Synchronized Wheels:** Wheel rotation speed dynamically scales with wagon velocity.
+* **Dynamic Surface Orientation:** The wagon samples terrain elevation at multiple offsets (front, back, left, right) around its footprint to compute real-time pitch and roll angles, ensuring smooth movement over hills and slopes.
+* **Collision Detection:** Bounding-sphere collision handling with impulse bounce-back against rock clusters and barn structures.
+
+### Procedural World and Graphics
+* **Heightmapped Terrain:** A 128x128 subdivided plane displaced directly on the GPU via a GLSL vertex shader using trigonometric elevation harmonics and noise masks.
+* **Multitexture Splatting:** Seamless blending between live grass, dried ground, and trail textures driven by noise maps.
+* **Wind-Blown Grass Field:** Thousands of individual grass blades rendered with custom GLSL vertex shaders that calculate wind sway according to world position, time, and blade height.
+* **Procedural Vegetation:** Randomized flower generation (varying stem heights, petal counts, and colors) and rock fields clustered according to noise maps.
+* **Atmospheric Sky Dome:** Inverted sky sphere featuring an animated cloud layer with UV texture offset shaders and a procedural sun disc.
+
+### Gameplay Mechanics
+* **Bale Collection and Delivery:** Collect randomly spawned hay bales across the map and deliver them to the barn's illuminated drop zone to increase score.
+* **Distance-Based Level of Detail (LOD):** Distant hay bales display an elevated, pulsing GLSL waypoint arrow that guides navigation. When approaching within pickup range, the marker smoothly switches to the physical 3D hay bale model.
+* **Interactive Barn:** Proximity-triggered animated barn doors and rotating translucent target rings indicating the delivery point.
+* **Health and Score Systems:** Health steadily depletes over time and drops upon colliding with obstacles. The game ends when health reaches zero, initiating a wagon tipping animation.
+
+### Camera and Interface
+* **Dual Camera Modes:** Toggle between a third-person chase camera (with wall-clipping prevention) and a free-roaming inspection camera.
+* **Custom Shader HUD:** Screen-space health indicator rendering five hearts with GLSL fill-level shaders, alongside contextual on-screen action prompts.
+* **dat.GUI Debug Panel:** Real-time controls to monitor FPS, score, high score, bales collected/delivered, and toggle invincibility mode or restart the game.
+
+---
+
+## Technologies Used
+
+* **WebGL:** Low-level graphics API utilized for hardware-accelerated 2D and 3D rendering in the browser canvas without third-party game engines.
+* **WebCGF:** A custom WebGL framework provided by FEUP, wrapping camera matrices, scene graph nodes, basic lighting pipelines, and shader program linking.
+* **Vanilla JavaScript (ES6 Modules):** Project code organized into modular ES6 classes separating scene orchestration, primitive geometry generation, input management, and gameplay logic.
+* **GLSL (OpenGL Shading Language):**
+  * *Terrain Shaders:* Vertex displacement using harmonic functions combined with noise maps, alongside fragment multitexturing.
+  * *Grass Shaders:* Vertex animation computing wind oscillation and bending based on vertex height.
+  * *Sky and Cloud Shaders:* Fragment shaders running continuous UV coordinate offsets to simulate drifting cloud cover.
+  * *Waypoint Arrow Shaders:* Dynamic color pulsing and vertical oscillation for objective markers.
+  * *HUD Shaders:* Screen-space fragment shader clipping heart textures based on remaining health percentages.
+* **Wavefront OBJ Loader:** Integration with an external OBJ parser to load and clean complex 3D meshes (such as the horse model) and map texture coordinates.
+* **dat.GUI:** Lightweight interface library for debugging runtime variables, telemetry, and camera parameters.
+* **HTML5 Canvas and CSS3:** Display canvas setup and responsive full-screen container styling.
+
+---
+
+## Controls
+
+| Key | Action |
+| :--- | :--- |
+| **W** | Accelerate forward |
+| **S** | Brake / Reverse |
+| **A** | Steer left |
+| **D** | Steer right |
+| **P** | Pick up nearby hay bale |
+| **L** | Unload / Deliver hay bales at barn drop zone |
+| **F** | Toggle camera mode (Follow Camera / Free Camera) |
+
+---
+
+## How to Run
+
+Because this project uses ES6 JavaScript modules and asynchronously fetches external assets (GLSL shader files, textures, and OBJ models), running it directly via the filesystem (`file://`) will be blocked by browser CORS restrictions. A local HTTP server is required.
+
+### Option 1: Python (Quickest)
+If you have Python installed, open a terminal in the root folder of this repository and run:
+
+```bash
+# Python 3
+python -m http.server 8080
+```
+
+Once running, navigate to:
+```
+http://localhost:8080/src/
+```
+
+### Option 2: Node.js (`serve` or `http-server`)
+If you have Node.js installed:
+
+```bash
+npx serve .
+```
+
+Open the local URL displayed in your terminal (typically `http://localhost:3000`), then click or navigate to `/src/`.
+
+### Option 3: VS Code Live Server Extension
+1. Open this repository folder in Visual Studio Code.
+2. Install the **Live Server** extension (by Ritwick Dey) from the Extensions tab.
+3. Open `src/index.html`.
+4. Click **Go Live** on the bottom status bar, or right-click `src/index.html` and select **Open with Live Server**.
+
+---
+
+## Project Structure
+
+```
+haybale-rush/
+├── lib/                     # WebCGF library files and OBJ loader
+├── screenshots/             # Project captures and demo video
+├── src/
+│   ├── index.html           # Web application entry point
+│   ├── main.js              # Application bootstrap
+│   ├── MyScene.js           # Core WebGL scene, game loop, and physics updates
+│   ├── MyInterface.js       # Input handler and dat.GUI configuration
+│   ├── barn/                # Barn structures, drop zone, and hay bale entities
+│   ├── hud/                 # HUD quad primitives and heart health rendering
+│   ├── models/              # Wavefront OBJ files and model textures
+│   ├── objects/             # Base geometric primitives (cubes, cylinders, spheres, planes)
+│   ├── shaders/             # Custom GLSL vertex and fragment shaders
+│   ├── sky/                 # Sky dome, animated clouds, and sun layers
+│   ├── terrain/             # Heightmapped terrain, rock fields, and grass shaders
+│   └── textures/            # Image textures for materials and terrain masks
+├── INSTRUCTIONS.md          # Setup and execution notes
+└── README.md                # Project documentation
+```
 
 ---
 
 ## Authors
 
-* **Vasco Gonçalves** (up202305513) — Portfolio Author
-* Catarina Bastos (up202307631)
-* Martim Neves (up202305501)
+Developed by:
+* **Catarina Bastos** (up202307631)
+* **Martim Neves** (up202305501)
+* **Vasco Gonçalves** (up202305513)
 
----
-
-## Getting Started
-
-To serve and run this project locally, please refer to the execution guide:
-* **[View Serving & Running Instructions](./INSTRUCTIONS.md)**
+Faculty of Engineering of the University of Porto (FEUP)
